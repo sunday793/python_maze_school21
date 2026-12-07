@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maze Studio — Web UI</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --accent: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #1e293b 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 320px auto;
+      gap: 24px;
+      max-width: 920px;
+      width: 100%;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .app {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .sidebar {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .size-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input[type="number"] {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .field input[type="number"]:focus {
+      border-color: var(--primary);
+    }
+
+    .presets {
+      display: flex;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      flex: 1;
+      padding: 5px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .btn-success:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--muted);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .file-name {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .error-box {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-size: 13px;
+    }
+
+    .error-box.visible {
+      display: block;
+    }
+
+    .canvas-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-text {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .badge.start { border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+    .badge.end { border-color: rgba(59, 130, 246, 0.5); color: #93c5fd; }
+    .badge.path { border-color: rgba(244, 63, 94, 0.5); color: #fda4af; }
+
+    .canvas-wrap {
+      padding: 10px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: inset 0 0 0 1px #e2e8f0;
+      line-height: 0;
+    }
+
+    canvas {
+      width: 500px;
+      height: 500px;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="card sidebar">
+      <div class="brand">
+        <div class="brand-badge">M</div>
+        <div>
+          <h1>Maze Studio</h1>
+          <p>Алгоритм Эллера &amp; Поиск пути BFS</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <span class="section-title">Генерация (1–50)</span>
+        <div class="size-grid">
+          <div class="field">
+            <label for="rows">Строки</label>
+            <input id="rows" type="number" min="1" max="50" value="10">
+          </div>
+          <div class="field">
+            <label for="cols">Столбцы</label>
+            <input id="cols" type="number" min="1" max="50" value="10">
+          </div>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" data-size="10">10×10</button>
+          <button class="preset-btn" data-size="20">20×20</button>
+          <button class="preset-btn" data-size="35">35×35</button>
+          <button class="preset-btn" data-size="50">50×50</button>
+        </div>
+        <button id="btn-gen" class="btn btn-primary">Сгенерировать лабиринт</button>
+      </div>
+
+      <div class="section">
+        <span class="section-title">Файл (.txt)</span>
+        <div class="btn-row">
+          <label for="file-input" class="btn btn-secondary">Загрузить</label>
+          <button id="btn-save" class="btn btn-secondary">Сохранить</button>
+        </div>
+        <input id="file-input" type="file" accept=".txt">
+        <div id="file-name" class="file-name">Файл не выбран</div>
+      </div>
+
+      <div class="section">
+        <span class="section-title">Маршрут</span>
+        <button id="btn-solve" class="btn btn-success">Найти путь</button>
+        <button id="btn-clear" class="btn btn-secondary">Очистить выбор</button>
+      </div>
+
+      <div id="error" class="error-box"></div>
+    </aside>
+
+    <main class="card canvas-panel">
+      <div class="hud">
+        <div id="status" class="status-text">Кликните по клетке, чтобы выбрать старт.</div>
+        <div class="badges">
+          <span id="badge-size" class="badge">—</span>
+          <span id="badge-start" class="badge start">Старт: —</span>
+          <span id="badge-end" class="badge end">Финиш: —</span>
+          <span id="badge-path" class="badge path" style="display:none;"></span>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="maze-canvas" width="500" height="500"></canvas>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item"><span class="dot" style="background:#10b981;"></span>Старт</span>
+        <span class="legend-item"><span class="dot" style="background:#3b82f6;"></span>Финиш</span>
+        <span class="legend-item"><span class="dot" style="background:#e11d48;"></span>Кратчайший путь (2 px)</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const FIELD_SIZE = 500;
+    const PADDING = 2;
+    const WALL_WIDTH = 2;
+    const PATH_WIDTH = 2;
+
+    const canvas = document.getElementById("maze-canvas");
+    const ctx = canvas.getContext("2d");
+    const errorEl = document.getElementById("error");
+    const statusEl = document.getElementById("status");
+    const badgeSize = document.getElementById("badge-size");
+    const badgeStart = document.getElementById("badge-start");
+    const badgeEnd = document.getElementById("badge-end");
+    const badgePath = document.getElementById("badge-path");
+    const fileNameEl = document.getElementById("file-name");
+
+    let currentMaze = null;
+    let startCell = null;
+    let endCell = null;
+    let currentPath = [];
+    let hoverCell = null;
+
+    function showError(msg) {
+      if (!msg) {
+        errorEl.textContent = "";
+        errorEl.classList.remove("visible");
+        return;
+      }
+      errorEl.textContent = msg;
+      errorEl.classList.add("visible");
+    }
+
+    function updateHud() {
+      badgeSize.textContent = currentMaze
+        ? `${currentMaze.rows} × ${currentMaze.cols}`
+        : "—";
+      badgeStart.textContent = startCell
+        ? `Старт: (${startCell[0]}, ${startCell[1]})`
+        : "Старт: —";
+      badgeEnd.textContent = endCell
+        ? `Финиш: (${endCell[0]}, ${endCell[1]})`
+        : "Финиш: —";
+
+      if (currentPath.length > 0) {
+        badgePath.style.display = "inline-block";
+        badgePath.textContent = `Длина: ${currentPath.length} кл.`;
+      } else {
+        badgePath.style.display = "none";
+      }
+
+      if (!currentMaze) {
+        statusEl.textContent = "Сгенерируйте или загрузите лабиринт.";
+      } else if (!startCell) {
+        statusEl.textContent = "Кликните по клетке, чтобы задать Старт.";
+      } else if (!endCell) {
+        statusEl.textContent = "Кликните по второй клетке, чтобы задать Финиш.";
+      } else if (currentPath.length === 0) {
+        statusEl.textContent = "Нажмите «Найти путь» или кликните для нового выбора.";
+      } else {
+        statusEl.textContent = "Кратчайший маршрут построен!";
+      }
+    }
+
+    function cellSize(maze) {
+      return (FIELD_SIZE - 2 * PADDING) / Math.max(maze.rows, maze.cols);
+    }
+
+    function offsets(maze) {
+      const size = cellSize(maze);
+      return {
+        size,
+        ox: (FIELD_SIZE - size * maze.cols) / 2,
+        oy: (FIELD_SIZE - size * maze.rows) / 2,
+      };
+    }
+
+    function drawMaze() {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, FIELD_SIZE, FIELD_SIZE);
+      if (!currentMaze) return;
+
+      const { size, ox, oy } = offsets(currentMaze);
+
+      if (hoverCell) {
+        const [hr, hc] = hoverCell;
+        ctx.fillStyle = "rgba(59, 130, 246, 0.10)";
+        ctx.fillRect(ox + hc * size, oy + hr * size, size, size);
+      }
+
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = WALL_WIDTH;
+      ctx.lineCap = "square";
+      ctx.strokeRect(ox, oy, size * currentMaze.cols, size * currentMaze.rows);
+
+      ctx.beginPath();
+      for (let i = 0; i < currentMaze.rows; i++) {
+        for (let j = 0; j < currentMaze.cols; j++) {
+          const x0 = ox + j * size;
+          const y0 = oy + i * size;
+          if (currentMaze.right_walls[i][j] && j < currentMaze.cols - 1) {
+            ctx.moveTo(x0 + size, y0);
+            ctx.lineTo(x0 + size, y0 + size);
+          }
+          if (currentMaze.bottom_walls[i][j] && i < currentMaze.rows - 1) {
+            ctx.moveTo(x0, y0 + size);
+            ctx.lineTo(x0 + size, y0 + size);
+          }
+        }
+      }
+      ctx.stroke();
+
+      if (currentPath.length >= 2) {
+        ctx.strokeStyle = "#e11d48";
+        ctx.lineWidth = PATH_WIDTH;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        currentPath.forEach(([r, c], idx) => {
+          const cx = ox + (c + 0.5) * size;
+          const cy = oy + (r + 0.5) * size;
+          if (idx === 0) ctx.moveTo(cx, cy);
+          else ctx.lineTo(cx, cy);
+        });
+        ctx.stroke();
+      }
+
+      if (startCell) drawDot(startCell, "#10b981");
+      if (endCell) drawDot(endCell, "#3b82f6");
+    }
+
+    function drawDot([r, c], color) {
+      const { size, ox, oy } = offsets(currentMaze);
+      const radius = Math.max(3, Math.min(6, size * 0.26));
+      const cx = ox + (c + 0.5) * size;
+      const cy = oy + (r + 0.5) * size;
+
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function eventToCell(e) {
+      if (!currentMaze) return null;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const { size, ox, oy } = offsets(currentMaze);
+      const col = Math.floor((x - ox) / size);
+      const row = Math.floor((y - oy) / size);
+      if (row < 0 || row >= currentMaze.rows || col < 0 || col >= currentMaze.cols) {
+        return null;
+      }
+      return [row, col];
+    }
+
+    async function generateMaze() {
+      showError("");
+      const rows = parseInt(document.getElementById("rows").value, 10);
+      const cols = parseInt(document.getElementById("cols").value, 10);
+      const res = await fetch("/api/maze/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rows, cols }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || "Ошибка генерации");
+        return;
+      }
+      currentMaze = data;
+      startCell = null;
+      endCell = null;
+      currentPath = [];
+      updateHud();
+      drawMaze();
+    }
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.size;
+        document.getElementById("rows").value = val;
+        document.getElementById("cols").value = val;
+        generateMaze();
+      });
+    });
+
+    document.getElementById("btn-gen").addEventListener("click", generateMaze);
+
+    document.getElementById("file-input").addEventListener("change", async (e) => {
+      showError("");
+      const file = e.target.files[0];
+      if (!file) return;
+      fileNameEl.textContent = `Файл: ${file.name}`;
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/maze/upload", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || "Ошибка чтения файла");
+        return;
+      }
+      currentMaze = data;
+      document.getElementById("rows").value = data.rows;
+      document.getElementById("cols").value = data.cols;
+      startCell = null;
+      endCell = null;
+      currentPath = [];
+      updateHud();
+      drawMaze();
+    });
+
+    document.getElementById("btn-save").addEventListener("click", async () => {
+      showError("");
+      if (!currentMaze) {
+        showError("Сначала сгенерируйте или загрузите лабиринт.");
+        return;
+      }
+      const res = await fetch("/api/maze/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(currentMaze),
+      });
+      if (!res.ok) {
+        showError("Не удалось сохранить файл.");
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `maze_${currentMaze.rows}x${currentMaze.cols}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    canvas.addEventListener("mousemove", (e) => {
+      const cell = eventToCell(e);
+      const changed = JSON.stringify(cell) !== JSON.stringify(hoverCell);
+      if (changed) {
+        hoverCell = cell;
+        drawMaze();
+      }
+    });
+
+    canvas.addEventListener("mouseleave", () => {
+      if (hoverCell) {
+        hoverCell = null;
+        drawMaze();
+      }
+    });
+
+    canvas.addEventListener("click", (e) => {
+      showError("");
+      const cell = eventToCell(e);
+      if (!cell) return;
+
+      if (!startCell || endCell) {
+        startCell = cell;
+        endCell = null;
+        currentPath = [];
+      } else {
+        endCell = cell;
+      }
+      updateHud();
+      drawMaze();
+    });
+
+    document.getElementById("btn-solve").addEventListener("click", async () => {
+      showError("");
+      if (!currentMaze || !startCell || !endCell) {
+        showError("Выберите лабиринт, точку старта и точку финиша.");
+        return;
+      }
+      const res = await fetch("/api/maze/solve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          maze: currentMaze,
+          start: startCell,
+          end: endCell,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || "Ошибка поиска пути");
+        return;
+      }
+      if (!data.path || data.path.length === 0) {
+        showError("Путь между выбранными точками не найден.");
+      }
+      currentPath = data.path;
+      updateHud();
+      drawMaze();
+    });
+
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      showError("");
+      startCell = null;
+      endCell = null;
+      currentPath = [];
+      updateHud();
+      drawMaze();
+    });
+
+    // Сразу генерируем лабиринт 10x10 при открытии страницы
+    generateMaze();
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Testing
+pytest
+pytest-cov
+
+# Linting & formatting
+flake8
+black
+
+# Web interface (Part 6)
+Flask

@@ -1,0 +1,6 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["maze_generator/tests"]
+
+[tool.setuptools.packages.find]
+include = ["maze_generator*"]
